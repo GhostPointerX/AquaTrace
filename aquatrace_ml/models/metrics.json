@@ -1,0 +1,84 @@
+{
+  "generated_at": "2026-11-28T14:00:38.640285+00:00",
+  "device_used": "cuda",
+  "n_samples": 25000,
+  "cv_best_pr_auc": 1.0,
+  "holdout": {
+    "roc_auc": 1.0,
+    "pr_auc": 1.0,
+    "f1": 1.0,
+    "tp": 1250,
+    "fp": 0,
+    "tn": 3750,
+    "fn": 0,
+    "innocent_nearby_fp_rate": 0.0,
+    "early_passerby_fp_rate": 0.0
+  },
+  "best_params": {
+    "n_estimators": 387,
+    "max_depth": 8,
+    "learning_rate": 0.09989404496137905,
+    "subsample": 0.8595304694689628,
+    "colsample_bytree": 0.7046065241548528,
+    "min_child_weight": 2,
+    "gamma": 0.11616722433639892,
+    "reg_alpha": 1.1752647960576206,
+    "reg_lambda": 0.6358358856676253,
+    "scale_pos_weight": 3.0,
+    "tree_method": "hist",
+    "eval_metric": "aucpr",
+    "random_state": 42
+  },
+  "shap_verification": {
+    "ship_a_true_culprit": {
+      "prob": 0.9999,
+      "top_shap": [
+        {
+          "feature": "mahalanobis_at_discharge",
+          "value": 1.326,
+          "shap_contrib": 5.7344
+        },
+        {
+          "feature": "speed_drop_ratio",
+          "value": 0.305,
+          "shap_contrib": 2.4221
+        },
+        {
+          "feature": "time_inside_origin_ellipse_hrs",
+          "value": 1.692,
+          "shap_contrib": 0.5235
+        },
+        {
+          "feature": "heading_change_deg",
+          "value": 51.308,
+          "shap_contrib": 0.3877
+        }
+      ]
+    },
+    "ship_b_innocent_nearby": {
+      "prob": 0.0089,
+      "top_shap": [
+        {
+          "feature": "speed_drop_ratio",
+          "value": 0.865,
+          "shap_contrib": -1.9381
+        },
+        {
+          "feature": "mahalanobis_at_discharge",
+          "value": 3.103,
+          "shap_contrib": -1.3105
+        },
+        {
+          "feature": "time_inside_origin_ellipse_hrs",
+          "value": 0.096,
+          "shap_contrib": -1.101
+        },
+        {
+          "feature": "time_offset_from_discharge_hrs",
+          "value": 2.563,
+          "shap_contrib": -0.9069
+        }
+      ]
+    }
+  }
+}

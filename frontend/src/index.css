@@ -1,0 +1,233 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@1&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --color-cream: #f6f4ee;
+  --color-stark: #111111;
+  --color-darknavy: #0f2537;
+  --color-skyblue: #00a8e8;
+  --color-sand: #d4a373;
+  --color-slate: #2b2d42;
+  --color-abyss: #091522;
+  --color-crimson: #ef4444;
+  --color-amber: #fbbf24;
+  --color-muted: #e5e7eb;
+  --color-emerald: #10b981;
+
+  --font-display: 'Syne', sans-serif;
+  --font-serif: 'Instrument Serif', serif;
+  --font-mono: 'Space Mono', ui-monospace, monospace;
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+
+  --shadow-brut: 4px 4px 0 #111111;
+  --shadow-brut-lg: 6px 6px 0 #111111;
+  --shadow-brut-accent: 4px 4px 0 #00a8e8;
+}
+
+@layer base {
+  html {
+    scroll-behavior: auto;
+  }
+  body {
+    background: var(--color-cream);
+    color: var(--color-slate);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button,
+  a,
+  [role='button'] {
+    touch-action: manipulation;
+  }
+  ::selection {
+    background: var(--color-skyblue);
+    color: var(--color-stark);
+  }
+}
+
+@layer components {
+  /* Crisp brutalist card: fast compositing without heavy 3D blur repaints */
+  .card-3d {
+    border: 2px solid var(--color-stark);
+    box-shadow: 4px 4px 0 #111111;
+    transition:
+      transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @media (hover: hover) {
+    .card-3d:hover {
+      transform: translateY(-2px);
+      box-shadow: 6px 6px 0 #111111;
+    }
+  }
+
+  /* Pressable brutalist button */
+  .btn-brut {
+    border: 2px solid var(--color-stark);
+    box-shadow: 4px 4px 0 #111111;
+    touch-action: manipulation;
+    transition:
+      transform 100ms ease,
+      box-shadow 100ms ease,
+      background-color 100ms ease;
+  }
+  @media (hover: hover) {
+    .btn-brut:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 #111111;
+    }
+  }
+  .btn-brut:active {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 #111111;
+  }
+  .btn-brut:focus-visible {
+    outline: none;
+    box-shadow: 4px 4px 0 #00a8e8;
+  }
+
+  .extrude {
+    text-shadow:
+      0 1px 0 #00a8e8,
+      0 2px 0 #00a8e8,
+      0 3px 0 #00a8e8,
+      0 4px 0 #00a8e8;
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes ping-ring {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+@keyframes dash {
+  to {
+    stroke-dashoffset: -40;
+  }
+}
+@keyframes spin-y {
+  from {
+    transform: rotateX(58deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotateX(58deg) rotateZ(360deg);
+  }
+}
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes plume {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+@keyframes sheen {
+  0% {
+    stop-color: #00a8e8;
+  }
+  33% {
+    stop-color: #7c3aed;
+  }
+  66% {
+    stop-color: #d4a373;
+  }
+  100% {
+    stop-color: #00a8e8;
+  }
+}
+@keyframes rock {
+  0%,
+  100% {
+    transform: rotateY(-8deg);
+  }
+  50% {
+    transform: rotateY(8deg);
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-marquee {
+  animation: marquee 38s linear infinite;
+}
+.animate-dash {
+  animation: dash 1.4s linear infinite;
+}
+.animate-ping-ring {
+  animation: ping-ring 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.animate-float {
+  animation: float-y 3.2s ease-in-out infinite;
+}
+.animate-plume {
+  animation: plume 3s ease-in-out infinite;
+}
+.animate-rock {
+  animation: rock 6s ease-in-out infinite;
+}
+.animate-pop {
+  animation: pop-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes scan {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(460px);
+  }
+}
+.animate-scan {
+  animation: scan 5s linear infinite;
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.sheen-stop {
+  animation: sheen 8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

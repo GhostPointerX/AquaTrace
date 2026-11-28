@@ -1,0 +1,10 @@
+requests>=2.31.0
+python-dotenv>=1.0.0
+numpy>=1.26.0
+tifffile>=2024.2.12
+torch>=2.2.0
+segmentation-models-pytorch>=0.3.3
+huggingface-hub>=0.23.0
+scikit-image>=0.22.0
+shapely>=2.0.0
+xgboost>=2.0.0

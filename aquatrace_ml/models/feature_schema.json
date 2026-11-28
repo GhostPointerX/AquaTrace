@@ -1,0 +1,54 @@
+{
+  "model_version": "1.0.0",
+  "dabrowska_95_threshold": 2.447747,
+  "features": [
+    {
+      "name": "min_mahalanobis_to_origin",
+      "description": "Minimum Mahalanobis distance to 95% D\u0105browska origin ellipse (<=2.4477 is inside)"
+    },
+    {
+      "name": "mahalanobis_at_discharge",
+      "description": "Mahalanobis distance to origin ellipse at estimated discharge time t0"
+    },
+    {
+      "name": "time_offset_from_discharge_hrs",
+      "description": "Signed hours from t0 at closest approach (- = before, + = after)"
+    },
+    {
+      "name": "min_dist_to_current_slick_km",
+      "description": "Minimum distance (km) to detected SAR slick at detection time"
+    },
+    {
+      "name": "time_inside_origin_ellipse_hrs",
+      "description": "Total hours vessel spent inside the 95% origin ellipse"
+    },
+    {
+      "name": "ais_gap_near_origin_hrs",
+      "description": "Longest AIS transmission gap (hours) near the origin corridor"
+    },
+    {
+      "name": "speed_drop_ratio",
+      "description": "Min speed near origin / median cruise speed (loitering/discharge indicator)"
+    },
+    {
+      "name": "heading_change_deg",
+      "description": "Maximum course-over-ground change (deg) near origin window"
+    },
+    {
+      "name": "sea_state_k",
+      "description": "D\u0105browska hydro-meteorological sea state k in {1..6} at discharge"
+    },
+    {
+      "name": "oil_thickness_mm",
+      "description": "Estimated slick thickness \u03c4^k(t) in mm at SAR detection"
+    },
+    {
+      "name": "spill_age_hrs",
+      "description": "Estimated spill age (t_detect - t0) in hours"
+    },
+    {
+      "name": "vessel_type_risk",
+      "description": "AIS vessel category prior (Tanker=1.0, Cargo=0.6, Service=0.4, Other=0.2)"
+    }
+  ]
+}
