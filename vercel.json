@@ -1,0 +1,41 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "api": {
+      "root": ".",
+      "framework": "fastapi",
+      "entrypoint": "api_server:app"
+    },
+    "live_track_ship": {
+      "root": "live_track_ship",
+      "framework": "express",
+      "entrypoint": "src/server.js"
+    },
+    "frontend": {
+      "root": "frontend",
+      "framework": "vite"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": { "service": "api" }
+    },
+    {
+      "source": "/live",
+      "destination": { "service": "live_track_ship" }
+    },
+    {
+      "source": "/live/(.*)",
+      "destination": { "service": "live_track_ship" }
+    },
+    {
+      "source": "/(tracker|who-discharged|sar-lab)(/.*)?",
+      "destination": { "service": "frontend", "path": "/index.html" }
+    },
+    {
+      "source": "/(.*)",
+      "destination": { "service": "frontend" }
+    }
+  ]
+}

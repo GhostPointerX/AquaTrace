@@ -2,9 +2,11 @@ import { useCallback, useEffect, useState } from 'react'
 import { ArrowLeft, RefreshCw } from 'lucide-react'
 import { navigate } from '../router'
 
-const LIVE_TRACK_ORIGIN =
-  (import.meta.env.VITE_SHIPTRACK_ORIGIN as string | undefined) ||
-  `${window.location.protocol}//${window.location.hostname}:3001`
+// Same-origin by default: Vercel rewrites /live/* to the live_track_ship service,
+// and the Vite dev server proxies /live to http://localhost:3001 (see vite.config.ts).
+const LIVE_TRACK_ORIGIN = (
+  (import.meta.env.VITE_SHIPTRACK_ORIGIN as string | undefined) || '/live'
+).replace(/\/+$/, '')
 
 export default function Tracker() {
   const [status, setStatus] = useState<'checking' | 'online' | 'offline'>('checking')
@@ -83,7 +85,7 @@ export default function Tracker() {
       ) : (
         <iframe
           key={reloadKey}
-          src={LIVE_TRACK_ORIGIN}
+          src={`${LIVE_TRACK_ORIGIN}/`}
           title="ShipTrack — Live AIS Vessel Tracker"
           allow="fullscreen"
           allowFullScreen

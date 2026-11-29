@@ -1,8 +1,9 @@
 import type { ShapReason, Vessel } from './data'
 import type { Level } from './components/ui'
 
-export const FASTAPI_BASE_URL =
-  import.meta.env.VITE_FASTAPI_URL || 'http://localhost:8000/api/v1'
+// Same-origin by default: Vercel rewrites /api/* to the FastAPI service, and the
+// Vite dev server proxies /api/v1 to http://localhost:8000 (see vite.config.ts).
+export const FASTAPI_BASE_URL = import.meta.env.VITE_FASTAPI_URL || '/api/v1'
 
 export type BackendHealth = {
   status: string

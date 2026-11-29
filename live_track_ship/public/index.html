@@ -1145,21 +1145,13 @@ function updateMapData() {
 }
 
 // ─── WebSocket connection to backend ─────────────────────────────────────────
-const BACKEND_WS = (() => {
-  const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-  const host = location.hostname || 'localhost';
-  let portStr = location.port ? `:${location.port}` : (location.protocol === 'file:' ? ':3001' : '');
-  if (host === 'localhost' || host === '127.0.0.1') portStr = ':3001';
-  return `${proto}//${host}${portStr}/ws`;
-})();
-
-const BACKEND_API = (() => {
-  const proto = location.protocol === 'file:' ? 'http:' : location.protocol;
-  const host = location.hostname || 'localhost';
-  let portStr = location.port ? `:${location.port}` : (location.protocol === 'file:' ? ':3001' : '');
-  if (host === 'localhost' || host === '127.0.0.1') portStr = ':3001';
-  return `${proto}//${host}${portStr}/api/v1`;
-})();
+// Resolve endpoints relative to this page so it works at the server root (http://localhost:3001/)
+// and under a path prefix (e.g. /live/ when deployed as a Vercel service).
+const BACKEND_BASE = location.protocol === 'file:'
+  ? 'http://localhost:3001/'
+  : new URL('.', location.href).href;
+const BACKEND_WS = BACKEND_BASE.replace(/^http/, 'ws') + 'ws';
+const BACKEND_API = BACKEND_BASE + 'api/v1';
 
 function connectWebSocket() {
   if (wsReconnectTimer) { clearTimeout(wsReconnectTimer); wsReconnectTimer = null; }
