@@ -177,12 +177,28 @@ class NeerakshDetector:
         if self.device is None:
             self.device = "cuda" if torch.cuda.is_available() else "cpu"
 
-        files = list_repo_files(self.repo_id)
-        weight_candidates = [f for f in files if f.endswith((".pth", ".pt", ".bin", ".safetensors"))]
-        if not weight_candidates:
-            raise FileNotFoundError(f"No PyTorch weight file found in HuggingFace repo {self.repo_id}")
-
-        weight_path = hf_hub_download(repo_id=self.repo_id, filename=weight_candidates[0])
+        import glob
+        weight_path = None
+        # Fast offline-first check in local HuggingFace cache
+        hf_cache_glob = os.path.join(
+            os.path.expanduser("~"),
+            ".cache",
+            "huggingface",
+            "hub",
+            f"models--{self.repo_id.replace('/', '--')}",
+            "snapshots",
+            "*",
+            "*.pth",
+        )
+        cached = glob.glob(hf_cache_glob)
+        if cached:
+            weight_path = cached[0]
+        else:
+            files = list_repo_files(self.repo_id)
+            weight_candidates = [f for f in files if f.endswith((".pth", ".pt", ".bin", ".safetensors"))]
+            if not weight_candidates:
+                raise FileNotFoundError(f"No PyTorch weight file found in HuggingFace repo {self.repo_id}")
+            weight_path = hf_hub_download(repo_id=self.repo_id, filename=weight_candidates[0])
         state = torch.load(weight_path, map_location=self.device)
         if isinstance(state, dict) and "state_dict" in state:
             state = state["state_dict"]
@@ -210,13 +226,13 @@ class NeerakshDetector:
         self._model = model
         self._in_channels = in_channels
 
-    def predict_from_sar_db(
+    def predict_with_prob_map(
         self,
         vv_vh_db: np.ndarray,
         bbox: Sequence[float],
         threshold: float = 0.5,
-    ) -> Dict[str, Any]:
-        """Run Neeraksh inference on calibrated (H, W, 2) VV/VH dB array."""
+    ) -> tuple[Dict[str, Any], np.ndarray]:
+        """Run Neeraksh inference on calibrated (H, W, 2) VV/VH dB array and return (features, prob_map)."""
         import torch
 
         self._load_model()
@@ -227,11 +243,22 @@ class NeerakshDetector:
             ratio = np.clip(norm[:, :, 0:1] - norm[:, :, 1:2] + 0.5, 0.0, 1.0)
             x = np.concatenate([norm[:, :, :2], ratio], axis=-1)
         else:
-            x = norm[:, :, :2]
+            # goyalharshit18/Neeraksh-oil-detection expects [VH, VV] channel order
+            x = norm[:, :, ::-1].copy()
 
         tensor = torch.from_numpy(np.transpose(x, (2, 0, 1))).unsqueeze(0).to(self.device)
         with torch.no_grad():
             logits = self._model(tensor)
             prob_map = torch.sigmoid(logits).squeeze().cpu().numpy()
 
-        return extract_slick_features(prob_map, bbox=bbox, threshold=threshold)
+        return extract_slick_features(prob_map, bbox=bbox, threshold=threshold), prob_map
+
+    def predict_from_sar_db(
+        self,
+        vv_vh_db: np.ndarray,
+        bbox: Sequence[float],
+        threshold: float = 0.5,
+    ) -> Dict[str, Any]:
+        """Run Neeraksh inference on calibrated (H, W, 2) VV/VH dB array."""
+        det, _ = self.predict_with_prob_map(vv_vh_db, bbox=bbox, threshold=threshold)
+        return det

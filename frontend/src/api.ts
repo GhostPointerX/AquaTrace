@@ -150,3 +150,106 @@ export function mapCandidateToVessel(c: ApiCandidate, idx: number, dischargeTime
     shapReasons: c.shap_reasons ?? [],
   }
 }
+
+export type InspectImageResponse = {
+  case_name: string
+  is_oil_slick: boolean
+  false_alarm_rejected: boolean
+  verdict: string
+  message: string
+  detect_time: string
+  bbox: [number, number, number, number]
+  detection: {
+    is_oil_slick: boolean
+    area_km2: number
+    confidence: number
+    elongation_ratio: number
+    centroid?: { lat: number; lon: number } | null
+    reason?: string
+  }
+  prob_max: number
+  positions?: {
+    previous?: {
+      lat: number
+      lon: number
+      timestamp: string
+      age_hours: number
+      sea_state_k: number
+    }
+    current?: {
+      lat: number
+      lon: number
+      timestamp: string
+      area_km2: number
+    }
+    future?: {
+      lat: number
+      lon: number
+      horizon_hours: number
+      wind_speed_ms?: number
+    }
+  } | null
+  triptych_png_b64: string
+  trajectory_map_png_b64?: string | null
+}
+
+function buildInspectFormData(params: {
+  preset?: string
+  file?: File | null
+  lat?: string
+  lon?: string
+  detect_time?: string
+  forecast_hours?: number
+}): FormData {
+  const fd = new FormData()
+  if (params.preset) fd.append('preset', params.preset)
+  if (params.file) fd.append('file', params.file)
+  if (params.lat) fd.append('lat', params.lat)
+  if (params.lon) fd.append('lon', params.lon)
+  if (params.detect_time) fd.append('detect_time', params.detect_time)
+  if (params.forecast_hours != null) fd.append('forecast_hours', String(params.forecast_hours))
+  return fd
+}
+
+export async function inspectSarImage(params: {
+  preset?: string
+  file?: File | null
+  lat?: string
+  lon?: string
+  detect_time?: string
+  forecast_hours?: number
+}): Promise<InspectImageResponse> {
+  const res = await fetch(`${FASTAPI_BASE_URL}/inspect-image`, {
+    method: 'POST',
+    body: buildInspectFormData(params),
+  })
+  if (!res.ok) {
+    let detail = `HTTP ${res.status}`
+    try {
+      const json = await res.json()
+      if (json?.detail) detail = String(json.detail)
+    } catch {
+      // ignore
+    }
+    throw new Error(detail)
+  }
+  return res.json()
+}
+
+export async function downloadForensicPdf(params: {
+  preset?: string
+  file?: File | null
+  lat?: string
+  lon?: string
+  detect_time?: string
+  forecast_hours?: number
+}): Promise<Blob> {
+  const res = await fetch(`${FASTAPI_BASE_URL}/inspect-image/pdf`, {
+    method: 'POST',
+    body: buildInspectFormData(params),
+  })
+  if (!res.ok) {
+    throw new Error(`PDF generation failed: HTTP ${res.status}`)
+  }
+  return res.blob()
+}

@@ -16,6 +16,7 @@ import { usePath } from './router'
 
 const Tracker = lazy(() => import('./pages/Tracker'))
 const WhoDischarged = lazy(() => import('./pages/WhoDischarged'))
+const SarLab = lazy(() => import('./pages/SarLab'))
 
 export default function App() {
   const path = usePath()
@@ -30,6 +31,13 @@ export default function App() {
     return (
       <Suspense fallback={<div className="min-h-screen bg-cream" />}>
         <WhoDischarged />
+      </Suspense>
+    )
+  }
+  if (path.startsWith('/sar-lab')) {
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-cream" />}>
+        <SarLab />
       </Suspense>
     )
   }

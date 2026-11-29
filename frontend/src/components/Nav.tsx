@@ -39,23 +39,26 @@ export function Nav() {
   }, [open])
 
   const isWhoDischarged = path.startsWith('/who-discharged')
+  const isSarLab = path.startsWith('/sar-lab')
 
-  const items = isWhoDischarged
-    ? [
-        { label: 'Overview Dashboard', href: '/', Icon: ArrowRight },
-        { label: 'Who Discharged (Active)', href: '/who-discharged', Icon: ArrowRight },
-        { label: 'Live AIS Tracker', href: '/tracker', Icon: ArrowUpRight },
-      ]
-    : isTracker
-    ? [
-        { label: 'Overview Dashboard', href: '/', Icon: ArrowRight },
-        { label: 'Who Discharged (Attribution)', href: '/who-discharged', Icon: ArrowRight },
-        { label: 'Live AIS Tracker (Active)', href: '/tracker', Icon: ArrowUpRight },
-      ]
-    : [
-        { label: 'Who Discharged (Attribution)', href: '/who-discharged', Icon: ArrowRight },
-        { label: 'Live AIS Tracker', href: '/tracker', Icon: ArrowUpRight },
-      ]
+  const items = [
+    ...(path !== '/' ? [{ label: 'Overview Dashboard', href: '/', Icon: ArrowRight }] : []),
+    {
+      label: isSarLab ? 'SAR Lab & PDF Report (Active)' : 'SAR Lab & PDF Report',
+      href: '/sar-lab',
+      Icon: ArrowRight,
+    },
+    {
+      label: isWhoDischarged ? 'Who Discharged (Active)' : 'Who Discharged (Attribution)',
+      href: '/who-discharged',
+      Icon: ArrowRight,
+    },
+    {
+      label: isTracker ? 'Live AIS Tracker (Active)' : 'Live AIS Tracker',
+      href: '/tracker',
+      Icon: ArrowUpRight,
+    },
+  ]
 
   const statusText = health?.status === 'ok'
     ? health.model_exists
@@ -120,7 +123,7 @@ export function Nav() {
                     href={href}
                     onClick={(e) => {
                       setOpen(false)
-                      if (href === '/' || href.startsWith('/tracker') || href.startsWith('/who-discharged')) {
+                      if (href === '/' || href.startsWith('/tracker') || href.startsWith('/who-discharged') || href.startsWith('/sar-lab')) {
                         e.preventDefault()
                         navigate(href)
                       } else if (href.startsWith('/#')) {
